@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
 
@@ -10,6 +11,7 @@ import gradio as gr
 from .chat import ChatEngine
 from .config import MODELS, Settings
 from .store import Store
+from .theme import CSS, EMPTY_STATE, FOOTER, HEAD, JS, header, theme
 
 _store = Store(Settings().db_path)  # one shared DB; each browser tab gets its own engine/session
 
@@ -20,15 +22,15 @@ def _engine() -> ChatEngine:
 
 def _stats_md(engine: ChatEngine, last: str = "") -> str:
     s = engine.stats()
-    used = s["context_tokens"] / max(1, s["context_budget"])
-    md = (
-        f"**Model** `{s['model']}`  \n"
-        f"**Context** {s['context_tokens']:,} / {s['context_budget']:,} tokens ({used:.0%})"
-        f"{' · summary active' if s['has_summary'] else ''}  \n"
-        f"**This chat** {s['session_tokens']:,} tokens · ${s['session_cost_usd']:.6f}  \n"
-        f"**Session** `{s['session']}`"
-    )
-    return md + (f"\n\n**Last turn** {last}" if last else "")
+    used = min(1.0, s["context_tokens"] / max(1, s["context_budget"]))
+    summary = ' <span class="px-chip">summary active</span>' if s["has_summary"] else ""
+    last_html = f"<br><strong>Last turn</strong><br>{html.escape(last)}" if last else ""
+    return f"""<div class="px-stats">
+<strong>Model</strong> <span class="px-chip">{html.escape(s['model'])}</span><br>
+<strong>Context</strong> {s['context_tokens']:,} / {s['context_budget']:,} tokens{summary}
+<div class="px-meter"><span style="width:{used:.0%}"></span></div>
+<strong>This chat</strong> {s['session_tokens']:,} tokens · ${s['session_cost_usd']:.6f}{last_html}
+</div>"""
 
 
 def _history_choices() -> list[tuple[str, str]]:
@@ -96,38 +98,35 @@ def change_system(prompt: str, engine: ChatEngine | None):
     return engine, _stats_md(engine)
 
 
-def _chatbot() -> gr.Chatbot:
-    kwargs = dict(label="Nexa", height=560)
-    try:  # Gradio 5 needs type="messages"; Gradio 6 removed the argument (messages is the only format)
-        return gr.Chatbot(type="messages", **kwargs)
-    except TypeError:
-        return gr.Chatbot(**kwargs)
-
-
 def build() -> gr.Blocks:
     settings = Settings()
-    with gr.Blocks(title="Nexa by Phanova") as demo:
+    with gr.Blocks(title="Nexa by Phanova", fill_width=True) as demo:
         engine = gr.State(None)
-        gr.Markdown("# Nexa <small>by Phanova</small>\nStreaming chatbot with token-budget memory, tool calling, provider fallback and guardrails.")
-        with gr.Row():
-            with gr.Column(scale=3):
-                chat = _chatbot()
-                box = gr.Textbox(
-                    placeholder="Ask anything. Try: what is 17.5% of 2,340? or what time is it in Tokyo?", show_label=False, autofocus=True
+        gr.HTML(header(os.getenv("NEXA_REPO_URL")))
+        with gr.Row(equal_height=True, elem_classes="px-row"):
+            with gr.Column(scale=3, elem_classes="px-card"):
+                chat = gr.Chatbot(
+                    show_label=False, height=560, elem_classes="px-chat", placeholder=EMPTY_STATE,
+                    examples=[{"text": t} for t in ("What is 17.5% of 2,340?", "What time is it in Tokyo?", "Explain RAG in 3 lines")],
                 )
-                with gr.Row():
-                    send = gr.Button("Send", variant="primary")
-                    new = gr.Button("New chat")
-            with gr.Column(scale=1):
-                stats = gr.Markdown("Start chatting to see tokens and cost.")
+                with gr.Row(elem_classes="px-composer"):
+                    box = gr.Textbox(placeholder="Message Nexa…", show_label=False, autofocus=True, container=False, scale=8)
+                    send = gr.Button("Send", variant="primary", scale=1, min_width=96)
+            with gr.Column(scale=1, min_width=290, elem_classes=["px-card", "px-side"]):
+                gr.HTML("<h4>Session</h4>")
+                stats = gr.HTML(_stats_md_placeholder())
+                new = gr.Button("New chat", variant="secondary")
+                gr.HTML("<h4>Settings</h4>")
                 model = gr.Dropdown(list(MODELS), value=settings.model, label="Model")
-                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=5)
+                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=4, max_lines=8)
                 history = gr.Dropdown(_history_choices(), label="Saved chats", value=None)
-                refresh = gr.Button("Refresh saved chats", size="sm")
+                refresh = gr.Button("Refresh saved chats", size="sm", variant="secondary")
+        gr.HTML(FOOTER)
 
         outputs = [chat, box, engine, stats]
         box.submit(respond, [box, chat, engine], outputs)
         send.click(respond, [box, chat, engine], outputs)
+        chat.example_select(lambda e: e.value["text"], None, box).then(respond, [box, chat, engine], outputs)
         new.click(new_chat, [engine], [chat, engine, stats, history])
         history.change(load_chat, [history, engine], [chat, engine, stats, model, system])
         refresh.click(lambda: gr.update(choices=_history_choices()), None, history)
@@ -136,8 +135,20 @@ def build() -> gr.Blocks:
     return demo
 
 
+def _stats_md_placeholder() -> str:
+    return '<div class="px-stats">Start chatting to see tokens, context use and cost.</div>'
+
+
+LAUNCH_STYLE = dict(theme=theme(), css=CSS, head=HEAD, js=JS)
+
+
 def main() -> None:
-    build().queue().launch(server_name=os.getenv("NEXA_HOST", "127.0.0.1"), server_port=int(os.getenv("NEXA_PORT", "7860")))
+    build().queue().launch(
+        server_name=os.getenv("NEXA_HOST", "127.0.0.1"),
+        server_port=int(os.getenv("NEXA_PORT", "7860")),
+        favicon_path=None,
+        **LAUNCH_STYLE,
+    )
 
 
 if __name__ == "__main__":

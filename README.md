@@ -8,7 +8,7 @@ Nexa began as project 1 (a chatbot) of an AI-engineering course. I then rebuilt 
 
 It runs on [Groq](https://groq.com) (`openai/gpt-oss-120b` by default) through the OpenAI SDK. Any OpenAI-compatible provider plugs in the same way (OpenAI, Ollama).
 
-<!-- Add a screenshot or GIF of the Gradio UI here: docs/screenshot.png -->
+![Nexa web UI](docs/screenshot.png)
 
 ## Features
 
@@ -54,6 +54,7 @@ nexa/
   chat.py        the engine that ties it together (used by both interfaces)
   cli.py         terminal chat
   ui.py          Gradio app
+  theme.py       Phanova theme for the UI (light and dark)
 tests/           pytest suite with a fake LLM
 ```
 
@@ -91,6 +92,7 @@ Everything is set by environment variables; see [.env.example](.env.example). Th
 | `NEXA_CONTEXT_BUDGET` | `6000` | Max tokens sent per request before older turns are summarized |
 | `NEXA_MAX_INPUT_TOKENS` | `4096` | Longest single message accepted |
 | `NEXA_MASK_PII` | `true` | Mask personal data before sending |
+| `NEXA_REPO_URL` | unset | Shows a "Source" link in the UI header |
 | `TAVILY_API_KEY` | unset | Turns on the `web_search` tool |
 
 Prices per 1M tokens live in `nexa/config.py`. Providers change them, so check [groq.com/pricing](https://groq.com/pricing) and update the numbers there.
