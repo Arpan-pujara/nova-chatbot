@@ -1,0 +1,42 @@
+[project]
+name = "nexa-chatbot"
+version = "0.2.0"
+description = "Streaming LLM chatbot with token-budget memory, tool calling, provider fallback, guardrails and a Gradio UI."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Arpan Pujara" }, { name = "Phanova" }]
+dependencies = [
+    "openai>=1.60",
+    "python-dotenv>=1.0",
+    "tiktoken>=0.9",
+    "httpx>=0.27",
+    "gradio>=5.0",
+]
+
+[project.scripts]
+nexa = "nexa.cli:main"
+nexa-ui = "nexa.ui:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.8", "pylint>=3.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["nexa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py312"
+extend-exclude = ["course"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]

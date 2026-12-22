@@ -1,0 +1,28 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# app data (chat history and metrics)
+data/
+*.db
+*.jsonl
+
+# editors / OS
+.DS_Store
+.vscode/
+.idea/
+.gradio/
+
+# local reference copy of the original course version (not published)
+course/
