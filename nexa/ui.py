@@ -51,6 +51,8 @@ def respond(message: str, chat: list[dict], engine: ChatEngine | None):
                 chat.append(answer)
                 shown = True
             answer["content"] += ev.data
+        elif ev.kind == "reset":
+            answer["content"] = ""
         elif ev.kind == "tool":
             d = ev.data
             chat.append({

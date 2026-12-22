@@ -81,6 +81,8 @@ def main() -> None:
             for ev in engine.send(line):
                 if ev.kind == "text":
                     print(ev.data, end="", flush=True)
+                elif ev.kind == "reset":
+                    print(f"\n{DIM}  (discarding partial answer){RESET}\n", end="", flush=True)
                 elif ev.kind == "tool":
                     print(f"\n{YELLOW}  ⚙ {format_tool(ev.data)}{RESET}\n", end="", flush=True)
                 elif ev.kind == "notice":

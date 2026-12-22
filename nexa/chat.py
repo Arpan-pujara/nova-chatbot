@@ -9,6 +9,8 @@ import json
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+import openai
+
 from . import tools as toolbox
 from .config import Settings, cost_usd
 from .guardrails import check_input
@@ -24,9 +26,24 @@ INJECTION_NOTE = (
 )
 
 
+TOOLS_NOTE = (
+    "Tools you can call: {names}. Call only these exact names. You have no browser, no 'search' tool and no "
+    "internet access unless 'web_search' is in that list; otherwise answer from what you know and say it may be out of date."
+)
+NO_TOOLS_NOTE = "You have no tools in this conversation. Do not call any tool; answer in plain text."
+
+
+def is_unknown_tool_error(e: Exception) -> bool:
+    """gpt-oss models sometimes call built-in tools (e.g. 'search', 'browser.search') that were never offered;
+    Groq rejects those requests with a 400."""
+    msg = str(e).lower()
+    return isinstance(e, openai.BadRequestError) and ("tool call validation failed" in msg or "not in request.tools" in msg)
+
+
 @dataclass
 class Event:
-    """kind: 'text', 'tool' (data={name, arguments, result}), 'notice' (data=str), 'done' (data=TurnMetrics), 'error'."""
+    """kind: 'text', 'reset' (discard streamed text so far), 'tool' (data={name, arguments, result}), 'notice' (data=str),
+    'done' (data=TurnMetrics), 'error'."""
 
     kind: str
     data: object = None
@@ -126,28 +143,45 @@ class ChatEngine:
             messages = self.memory.build()
             if guard.injection_flags:
                 messages.insert(len(messages) - 1, {"role": "system", "content": INJECTION_NOTE})
-            text, calls, usage, used_model = [], [], None, info
-            first_token = None
-            try:
-                for ev in self.llm.stream(messages, s.model, tool_schemas if _round < s.max_tool_rounds else None):
-                    ev: StreamEvent
-                    if ev.kind == "model":
-                        used_model = ev.data
-                        metrics.fallback_used = metrics.fallback_used or used_model.key != s.model
-                    elif ev.kind == "text":
-                        if first_token is None:
-                            first_token = now()
-                            if metrics.ttft_ms is None:
-                                metrics.ttft_ms = (first_token - started) * 1000
-                        text.append(ev.data)
-                        yield Event("text", ev.data)
-                    elif ev.kind == "tool_calls":
-                        calls = ev.data
-                    elif ev.kind == "done":
-                        usage = ev.data
-            except Exception as e:
-                yield Event("error", f"{type(e).__name__}: {e}")
-                return
+            round_tools = tool_schemas if _round < s.max_tool_rounds else None
+            names = [t["function"]["name"] for t in round_tools or []]
+            messages.insert(1, {"role": "system", "content": TOOLS_NOTE.format(names=", ".join(names)) if names else NO_TOOLS_NOTE})
+            # Up to 3 attempts: normal, then with a firm reminder, then with no tools at all.
+            for attempt in range(3):
+                text, calls, usage, used_model = [], [], None, info
+                first_token = None
+                try:
+                    for ev in self.llm.stream(messages, s.model, round_tools):
+                        ev: StreamEvent
+                        if ev.kind == "model":
+                            used_model = ev.data
+                            metrics.fallback_used = metrics.fallback_used or used_model.key != s.model
+                        elif ev.kind == "text":
+                            if first_token is None:
+                                first_token = now()
+                                if metrics.ttft_ms is None:
+                                    metrics.ttft_ms = (first_token - started) * 1000
+                            text.append(ev.data)
+                            yield Event("text", ev.data)
+                        elif ev.kind == "tool_calls":
+                            calls = ev.data
+                        elif ev.kind == "done":
+                            usage = ev.data
+                    break
+                except Exception as e:
+                    if not is_unknown_tool_error(e) or attempt == 2:
+                        yield Event("error", f"{type(e).__name__}: {e}")
+                        return
+                    metrics.llm_calls += 1
+                    if text:
+                        yield Event("reset", None)  # drop the partial answer before retrying
+                    messages = list(messages)  # new list per attempt, so earlier requests stay as they were sent
+                    if attempt == 1:
+                        round_tools = None
+                        messages[1] = {"role": "system", "content": NO_TOOLS_NOTE}
+                    else:
+                        messages[1] = {"role": "system", "content": TOOLS_NOTE.format(names=", ".join(names) or "none")}
+                    yield Event("notice", "The model tried to use a tool that isn't available; retrying.")
             metrics.llm_calls += 1
             reply = "".join(text)
             usage = usage or Usage(estimated=True)
