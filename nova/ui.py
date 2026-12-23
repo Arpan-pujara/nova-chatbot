@@ -165,7 +165,14 @@ def build() -> gr.Blocks:
     with gr.Blocks(title="Nova · Phanova", fill_width=True) as demo:
         gr.HTML(header(os.getenv("NOVA_REPO_URL")))
         with gr.Row(equal_height=False, elem_classes="px-row"):
-            with gr.Column(scale=3, elem_classes="px-card"):
+            with gr.Column(scale=1, min_width=290, elem_classes=["px-card", "px-side"]):
+                gr.HTML("<h4>Session</h4>")
+                stats = gr.HTML(_placeholder_stats())
+                new = gr.Button("New chat", variant="secondary")
+                gr.HTML("<h4>Settings</h4>")
+                model = gr.Dropdown(list(MODELS), value=settings.model, label="Model")
+                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=3, max_lines=4)
+            with gr.Column(scale=3, elem_classes=["px-card", "px-main"]):
                 chat = gr.Chatbot(
                     show_label=False,
                     height=640,
@@ -178,14 +185,7 @@ def build() -> gr.Blocks:
                 with gr.Row(elem_classes="px-composer"):
                     box = gr.Textbox(placeholder="Message Nova…", show_label=False, autofocus=True, container=False, scale=8)
                     send = gr.Button("Send", variant="primary", scale=1, min_width=96)
-            with gr.Column(scale=1, min_width=290, elem_classes=["px-card", "px-side"]):
-                gr.HTML("<h4>Session</h4>")
-                stats = gr.HTML(_placeholder_stats())
-                new = gr.Button("New chat", variant="secondary")
-                gr.HTML("<h4>Settings</h4>")
-                model = gr.Dropdown(list(MODELS), value=settings.model, label="Model")
-                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=3, max_lines=8)
-                gr.HTML(PRIVACY_NOTE)
+        gr.HTML(PRIVACY_NOTE)
         gr.HTML(FOOTER)
 
         outputs = [chat, box, stats]

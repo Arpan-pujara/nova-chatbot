@@ -55,9 +55,9 @@ def header(repo_url: str | None = None) -> str:
 """
 
 
-PRIVACY_NOTE = """<div class="px-privacy"><strong>🔒 Private by design</strong>
-<p>Your chat lives only in this browser tab. Nothing is saved to a database or to disk, and closing or refreshing the page erases it.</p>
-<p>To reply, Nova sends your messages to its AI provider (Groq). Emails, phone numbers and similar details are masked before they leave.</p></div>"""
+PRIVACY_NOTE = """<p class="px-privacy">🔒 Private by design: your chat is kept only for this browser tab, in server memory.
+Nothing is saved to a database or disk, and closing or refreshing the page erases it.
+Replies come from Groq; emails, phone numbers and similar details are masked before they leave.</p>"""
 
 FOOTER = '<p class="px-foot">Nova · <a href="https://www.phanova.in" target="_blank" rel="noopener">Phanova</a>, an AI studio by Arpan Pujara</p>'
 
@@ -121,14 +121,15 @@ footer { display: none !important; }
    so long answers never stretch the page. The side panel keeps its natural spacing instead of stretching. */
 .px-row { align-items: flex-start !important; width: 100% !important; }
 .px-row > .px-card { display:flex !important; flex-direction:column !important; }
-.px-row > .px-card:first-child .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 362px), 760px) !important; min-height: 0 !important; }
+.px-row .px-main .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 362px), 760px) !important; min-height: 0 !important; }
 .px-chat .bubble-wrap { overflow-y: auto !important; }
 .px-side { justify-content: flex-start; gap: 10px; }
 .px-side > * { flex-grow: 0 !important; flex-shrink: 0 !important; }
 .px-side button { height: 46px !important; min-height: 46px !important; max-height: 46px !important; }
 @media (max-width: 900px) {
+  .px-row .px-main { order:1; } .px-row .px-side { order:2; } /* on phones the chat comes first */
   .px-hero { padding:8px 0 10px; } .px-hero .px-badge, .px-hero p { display:none; }
-  .px-row > .px-card:first-child .px-chat { height: clamp(300px, calc(100svh - 405px), 640px) !important; }
+  .px-row .px-main .px-chat { height: clamp(300px, calc(100svh - 405px), 640px) !important; }
 }
 
 /* chat */
@@ -164,9 +165,7 @@ footer { display: none !important; }
 .px-meter { height:6px; border-radius:999px; background:var(--px-sunken); overflow:hidden; margin:6px 0 10px; }
 .px-meter span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #b98cff, #f7a8d8); }
 .px-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; background:var(--px-accent-soft); color:var(--px-accent); }
-.px-privacy { margin-top:6px; padding:14px 16px; border-radius:18px; background:var(--px-accent-soft); color:var(--px-ink-muted); font-size:13px; line-height:1.55; }
-.px-privacy strong { color:var(--px-ink); font-size:13.5px; }
-.px-privacy p { margin:6px 0 0 !important; }
+.px-privacy { max-width:820px; margin:14px auto 0 !important; text-align:center; color:var(--px-ink-subtle) !important; font-size:12.5px; line-height:1.55; opacity:.75; }
 .px-foot { text-align:center; color:var(--px-ink-subtle); font-size:13px; margin-top:22px; }
 .px-foot a { color:var(--px-accent) !important; padding:0 !important; } /* Gradio pads links 2px 8px, which put a gap before the comma */
 """
