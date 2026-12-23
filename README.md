@@ -2,9 +2,9 @@
 
 **A production-style LLM chatbot** from [Phanova](https://www.phanova.in), an AI studio by Arpan Pujara.
 
-![CI](https://github.com/<your-github-username>/nova-chat/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Arpan-pujara/nova-chat/actions/workflows/ci.yml/badge.svg)
 
-Nova began as project 1 (a chatbot) of an AI-engineering course. I then rebuilt it the way a chatbot has to work in production: it stays within a token budget, survives provider outages, calls tools, remembers chats across restarts and shows you what every turn cost.
+Nova began as project 1 (a chatbot) of an AI-engineering course. I then rebuilt it the way a chatbot has to work in production: it stays within a token budget, survives provider outages, calls tools, remembers chats across restarts in the terminal version (the web UI keeps nothing) and shows you what every turn cost.
 
 It runs on [Groq](https://groq.com) (`openai/gpt-oss-120b` by default) through the OpenAI SDK. Any OpenAI-compatible provider plugs in the same way (OpenAI, Ollama).
 

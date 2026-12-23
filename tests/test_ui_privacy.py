@@ -25,3 +25,12 @@ def test_idle_tabs_are_swept(monkeypatch):
     ui.visitor_for(SimpleNamespace(session_hash="other"))
     assert "idle" not in ui._VISITORS
     ui.forget(SimpleNamespace(session_hash="other"))
+
+
+def test_pick_example_returns_the_prompt_text():
+    from types import SimpleNamespace
+
+    from nova.ui import pick_example
+
+    assert pick_example(SimpleNamespace(value={"text": "Explain RAG in 3 lines"})) == "Explain RAG in 3 lines"
+    assert pick_example(SimpleNamespace(value="plain")) == "plain"

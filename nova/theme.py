@@ -83,7 +83,7 @@ CSS = """
 
 .gradio-container, .gradio-container .main { background: transparent !important; }
 .gradio-container .main, .gradio-container main.contain, .gradio-container main.contain > .column { width: 100% !important; }
-.gradio-container { width: 100% !important; max-width: 1240px !important; margin: 0 auto !important; padding: 20px 28px 40px !important; }
+.gradio-container { width: 100% !important; max-width: 1240px !important; margin: 0 auto !important; padding: 14px 28px 24px !important; }
 .gradio-container, .gradio-container * { font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif; }
 .gradio-container code, .gradio-container pre, .gradio-container pre * { font-family: ui-monospace, 'SF Mono', Menlo, monospace !important; }
 footer { display: none !important; }
@@ -99,15 +99,16 @@ footer { display: none !important; }
 .px-nav nav a.px-cta { background:var(--px-action); color:var(--px-on-action) !important; font-weight:600; }
 
 /* hero */
-.px-hero { text-align:center; padding:44px 0 26px; }
+.px-hero { text-align:center; padding:18px 0 16px; } /* compact, so the whole chat fits on one screen */
 .px-badge { display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600; letter-spacing:.08em;
   color:var(--px-ink-muted); padding:7px 14px; border-radius:999px; border:1px solid var(--px-line); background:var(--px-glass); }
 .px-badge i { width:7px; height:7px; border-radius:50%; background:#7fe0b0; box-shadow:0 0 10px #7fe0b0; }
-.px-hero h1 { margin:18px auto 12px !important; max-width:980px; font-size:clamp(34px, 4.6vw, 58px) !important; line-height:1.04 !important;
+.px-hero h1 { margin:10px auto 6px !important; max-width:980px; font-size:clamp(26px, 2.8vw, 38px) !important; line-height:1.08 !important;
   font-weight:600 !important; letter-spacing:-.045em !important; color:var(--px-ink) !important; }
 .px-hero em, .px-empty em { font-family:'Instrument Serif', Georgia, serif !important; font-style:italic; font-weight:400; letter-spacing:-.01em;
   background:linear-gradient(90deg, #b98cff, #f7a8d8); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.06em; }
-.px-hero p { max-width:640px; margin:0 auto !important; color:var(--px-ink-muted) !important; font-size:17px; line-height:1.6; }
+.px-hero p { max-width:760px; margin:0 auto !important; color:var(--px-ink-muted) !important; font-size:15px; line-height:1.5; }
+.px-hero .px-by { display:none; } /* the badge and footer already credit Arpan Pujara */
 .px-by { display:block; margin-top:6px; color:var(--px-accent); font-weight:600; }
 
 /* panels as glass cards */
@@ -116,11 +117,19 @@ footer { display: none !important; }
 .px-card .block, .px-card .form { background:transparent !important; border:none !important; box-shadow:none !important; }
 .px-side h4 { margin:2px 4px 4px !important; font-size:12px !important; letter-spacing:.08em; text-transform:uppercase; color:var(--px-ink-subtle) !important; }
 
-/* equal-height columns: the chat card stretches to match the side panel */
-.px-row { align-items: stretch !important; width: 100% !important; }
+/* Layout: the chat has a fixed, screen-fitted height and scrolls inside itself (newest message in view),
+   so long answers never stretch the page. The side panel keeps its natural spacing instead of stretching. */
+.px-row { align-items: flex-start !important; width: 100% !important; }
 .px-row > .px-card { display:flex !important; flex-direction:column !important; }
-.px-row > .px-card:first-child > .px-chat, .px-row > .px-card:first-child .px-chat { flex: 1 1 auto !important; height: auto !important; min-height: 560px; }
-.px-side { justify-content: flex-start; }
+.px-row > .px-card:first-child .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 362px), 760px) !important; min-height: 0 !important; }
+.px-chat .bubble-wrap { overflow-y: auto !important; }
+.px-side { justify-content: flex-start; gap: 10px; }
+.px-side > * { flex-grow: 0 !important; flex-shrink: 0 !important; }
+.px-side button { height: 46px !important; min-height: 46px !important; max-height: 46px !important; }
+@media (max-width: 900px) {
+  .px-hero { padding:8px 0 10px; } .px-hero .px-badge, .px-hero p { display:none; }
+  .px-row > .px-card:first-child .px-chat { height: clamp(300px, calc(100svh - 405px), 640px) !important; }
+}
 
 /* chat */
 .px-chat .bubble-wrap, .px-chat .wrapper, .px-chat { background:transparent !important; }

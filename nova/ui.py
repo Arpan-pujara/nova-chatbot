@@ -136,6 +136,12 @@ def respond(message: str, chat: list[dict], request: gr.Request):
         yield chat, "", _stats_md(engine, last)
 
 
+def pick_example(evt: gr.SelectData) -> str:
+    """Puts a clicked example prompt in the message box. Gradio passes the event only to a parameter typed gr.SelectData."""
+    value = evt.value
+    return value.get("text", "") if isinstance(value, dict) else str(value or "")
+
+
 def new_chat(request: gr.Request):
     visitor = visitor_for(request)
     visitor.engine.new_session()  # the old conversation is dropped from memory
@@ -158,11 +164,12 @@ def build() -> gr.Blocks:
     settings = Settings()
     with gr.Blocks(title="Nova · Phanova", fill_width=True) as demo:
         gr.HTML(header(os.getenv("NOVA_REPO_URL")))
-        with gr.Row(equal_height=True, elem_classes="px-row"):
+        with gr.Row(equal_height=False, elem_classes="px-row"):
             with gr.Column(scale=3, elem_classes="px-card"):
                 chat = gr.Chatbot(
                     show_label=False,
-                    height=560,
+                    height=640,
+                    autoscroll=True,
                     elem_classes="px-chat",
                     placeholder=EMPTY_STATE,
                     buttons=["copy", "copy_all"],  # no "share": chats never leave this tab
@@ -184,7 +191,7 @@ def build() -> gr.Blocks:
         outputs = [chat, box, stats]
         box.submit(respond, [box, chat], outputs)
         send.click(respond, [box, chat], outputs)
-        chat.example_select(lambda e: e.value["text"], None, box).then(respond, [box, chat], outputs)
+        chat.example_select(pick_example, None, box).then(respond, [box, chat], outputs)
         new.click(new_chat, None, [chat, stats])
         model.change(change_model, [model], [stats])
         system.blur(change_system, [system], [stats])
