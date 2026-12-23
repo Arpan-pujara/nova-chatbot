@@ -205,7 +205,7 @@ LAUNCH_STYLE = dict(theme=theme(), css=CSS, head=HEAD, js=JS)
 def main() -> None:
     build().queue(default_concurrency_limit=int(os.getenv("NOVA_CONCURRENCY", "8"))).launch(
         server_name=os.getenv("NOVA_HOST", "127.0.0.1"),
-        server_port=int(os.getenv("NOVA_PORT", "7860")),
+        server_port=int(os.getenv("NOVA_PORT") or os.getenv("PORT") or "7860"),
         **LAUNCH_STYLE,
     )
 
