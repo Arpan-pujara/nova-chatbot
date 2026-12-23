@@ -107,13 +107,17 @@ footer { display: none !important; }
 
 /* Layout: the chat has a fixed, screen-fitted height and scrolls inside itself (newest message in view),
    so long answers never stretch the page. The side panel keeps its natural spacing instead of stretching. */
-.px-row { align-items: flex-start !important; width: 100% !important; }
+.px-row { align-items: stretch !important; width: 100% !important; } /* the side panel runs the full height of the chat card */
 .px-row > .px-card { display:flex !important; flex-direction:column !important; }
 .px-row .px-main .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 222px), 900px) !important; min-height: 0 !important; }
 .px-chat .bubble-wrap { overflow-y: auto !important; }
 .px-side { justify-content: flex-start; gap: 10px; }
 .px-side > * { flex-grow: 0 !important; flex-shrink: 0 !important; }
 .px-side button { height: 46px !important; min-height: 46px !important; max-height: 46px !important; }
+/* the system prompt fills the rest of the side panel and scrolls inside if it's longer */
+.px-side > .px-sys { flex: 1 1 0 !important; min-height: 140px !important; display:flex !important; flex-direction:column !important; }
+.px-side > .px-sys label, .px-side > .px-sys .input-container { flex: 1 1 auto !important; display:flex !important; flex-direction:column !important; }
+.px-side > .px-sys textarea { flex: 1 1 auto !important; height: 100% !important; max-height: none !important; overflow-y: auto !important; resize: none !important; }
 @media (max-width: 900px) {
   .px-row .px-main { order:1; } .px-row .px-side { order:2; } /* on phones the chat comes first */
   .px-tag { display:none; }

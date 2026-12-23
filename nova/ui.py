@@ -171,7 +171,7 @@ def build() -> gr.Blocks:
                 new = gr.Button("New chat", variant="secondary")
                 gr.HTML("<h4>Settings</h4>")
                 model = gr.Dropdown(list(MODELS), value=settings.model, label="Model")
-                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=3, max_lines=4)
+                system = gr.Textbox(settings.system_prompt, label="System prompt", lines=3, max_lines=30, elem_classes="px-sys")
             with gr.Column(scale=3, elem_classes=["px-card", "px-main"]):
                 chat = gr.Chatbot(
                     show_label=False,
@@ -189,12 +189,15 @@ def build() -> gr.Blocks:
         gr.HTML(FOOTER)
 
         outputs = [chat, box, stats]
-        box.submit(respond, [box, chat], outputs)
-        send.click(respond, [box, chat], outputs)
-        chat.example_select(pick_example, None, box).then(respond, [box, chat], outputs)
-        new.click(new_chat, None, [chat, stats])
-        model.change(change_model, [model], [stats])
-        system.blur(change_system, [system], [stats])
+        # One loading indicator, on the chat only: the stats panel and input box update silently.
+        busy = dict(show_progress="minimal", show_progress_on=[chat])
+        quiet = dict(show_progress="hidden")
+        box.submit(respond, [box, chat], outputs, **busy)
+        send.click(respond, [box, chat], outputs, **busy)
+        chat.example_select(pick_example, None, box, **quiet).then(respond, [box, chat], outputs, **busy)
+        new.click(new_chat, None, [chat, stats], **quiet)
+        model.change(change_model, [model], [stats], **quiet)
+        system.blur(change_system, [system], [stats], **quiet)
         demo.unload(forget)  # tab closed or refreshed → chat erased
     return demo
 
