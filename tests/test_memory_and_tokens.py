@@ -1,5 +1,5 @@
-from nexa.memory import Memory
-from nexa.tokens import count_messages, count_text, get_encoding
+from nova.memory import Memory
+from nova.tokens import count_messages, count_text, get_encoding
 
 
 def test_tiktoken_counts():
@@ -15,7 +15,7 @@ def _fill(mem, turns):
 
 
 def test_compaction_keeps_one_summary_and_whole_turns():
-    mem = Memory("You are Nexa.", budget=600)
+    mem = Memory("You are Nova.", budget=600)
     _fill(mem, 8)
     assert mem.needs_compaction()
     folded = mem.compact(lambda transcript: "- summary v1")

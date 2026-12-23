@@ -90,7 +90,7 @@ class LLMClient:
     def available(self, model: Model) -> bool:
         provider = PROVIDERS[model.provider]
         if provider.api_key_env is None:
-            return os.getenv("NEXA_ENABLE_OLLAMA", "false").lower() == "true"
+            return os.getenv("NOVA_ENABLE_OLLAMA", "false").lower() == "true"
         return bool(os.getenv(provider.api_key_env))
 
     def _client(self, model: Model) -> OpenAI:

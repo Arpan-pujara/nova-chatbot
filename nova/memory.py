@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from .tokens import count_messages
 
 SUMMARY_PROMPT = (
-    "You maintain the long-term memory of a chat between a user and an assistant called Nexa. "
+    "You maintain the long-term memory of a chat between a user and an assistant called Nova. "
     "Merge the existing summary with the new conversation turns into one updated summary. Keep facts about the user "
     "(name, preferences, goals), decisions made, open questions and anything the assistant promised. "
     "Drop small talk. Write at most 200 words in short bullet points."

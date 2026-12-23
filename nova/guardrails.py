@@ -14,7 +14,7 @@ _PHONE = re.compile(r"(?<!\w)(?:\+?\d{1,3}[ -]?)?(?:\d[ -]?){9,11}\d(?!\w)")
 _INJECTION_PATTERNS = [
     r"ignore (all|any|the)? ?(previous|prior|above) (instructions|prompts?)",
     r"disregard (your|the) (system|previous) (prompt|instructions)",
-    r"you are now (?!nexa)",
+    r"you are now (?!nova)",
     r"reveal (your|the) (system prompt|instructions|hidden)",
     r"print (your|the) system prompt",
     r"developer mode",

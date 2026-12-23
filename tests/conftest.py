@@ -1,9 +1,9 @@
 import pytest
 
-from nexa.chat import ChatEngine
-from nexa.config import MODELS, Settings
-from nexa.llm import StreamEvent, Usage
-from nexa.store import Store
+from nova.chat import ChatEngine
+from nova.config import MODELS, Settings
+from nova.llm import StreamEvent, Usage
+from nova.store import Store
 
 
 class FakeLLM:

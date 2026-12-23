@@ -120,7 +120,7 @@ class ChatEngine:
         if guard.masked:
             yield Event("notice", "Masked before sending: " + ", ".join(f"{v} {k.lower()}" for k, v in guard.masked.items()))
         if guard.injection_flags:
-            yield Event("notice", "Possible prompt injection detected; Nexa will keep its instructions.")
+            yield Event("notice", "Possible prompt injection detected; Nova will keep its instructions.")
 
         first_message = not self.memory.messages and not self.memory.summary
         self._remember({"role": "user", "content": guard.text})
@@ -215,6 +215,12 @@ class ChatEngine:
         self.session_cost += metrics.cost_usd
         self.metrics_log.write(metrics)
         yield Event("done", metrics)
+
+    def close(self) -> None:
+        """Forget everything (used when a web visitor closes the page)."""
+        self.memory.messages.clear()
+        self.memory.summary = ""
+        self.store.close()
 
     def stats(self) -> dict:
         return {

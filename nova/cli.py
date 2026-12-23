@@ -1,4 +1,4 @@
-"""Terminal chat with slash commands. Run: uv run nexa"""
+"""Terminal chat with slash commands. Run: uv run nova"""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def handle_command(engine: ChatEngine, line: str) -> bool:
 
 def main() -> None:
     engine = ChatEngine()
-    print(f"{CYAN}Nexa{RESET} by Phanova · {engine.settings.model} · type /help for commands, /quit to exit")
+    print(f"{CYAN}Nova{RESET} · Phanova · {engine.settings.model} · type /help for commands, /quit to exit")
     while True:
         try:
             line = input("\nYou: ").strip()
@@ -76,7 +76,7 @@ def main() -> None:
             if not handle_command(engine, line):
                 break
             continue
-        print(f"{CYAN}Nexa:{RESET} ", end="", flush=True)
+        print(f"{CYAN}Nova:{RESET} ", end="", flush=True)
         try:
             for ev in engine.send(line):
                 if ev.kind == "text":

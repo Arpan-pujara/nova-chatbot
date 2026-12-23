@@ -39,7 +39,6 @@ cx="40" cy="22" r="72"><stop offset="0" style="stop-color:var(--logo-1)"/><stop 
 fill="url(#pl)" fill-rule="evenodd"/></svg>"""
 
 
-
 def header(repo_url: str | None = None) -> str:
     source = f'<a href="{repo_url}" target="_blank" rel="noopener">Source</a>' if repo_url else ""
     return f"""
@@ -48,18 +47,22 @@ def header(repo_url: str | None = None) -> str:
   <nav>{source}<a href="https://www.phanova.in" target="_blank" rel="noopener" class="px-cta">Visit Phanova</a></nav>
 </header>
 <section class="px-hero">
-  <span class="px-badge"><i></i>OPEN SOURCE · AI ASSISTANT</span>
-  <h1>Nexa, an AI assistant <em>built to be seen.</em></h1>
+  <span class="px-badge"><i></i>PHANOVA · AN AI STUDIO BY ARPAN PUJARA</span>
+  <h1>Nova, an AI assistant <em>built to be seen.</em></h1>
   <p>Streaming answers, tool calling, memory that stays within budget, and the cost of every turn in plain sight.
-  <span class="px-by">by Phanova</span></p>
+  <span class="px-by">A Phanova project by Arpan Pujara</span></p>
 </section>
 """
 
 
-FOOTER = '<p class="px-foot">Nexa is an open-source project by <a href="https://www.phanova.in" target="_blank" rel="noopener">Phanova</a></p>'
+PRIVACY_NOTE = """<div class="px-privacy"><strong>🔒 Private by design</strong>
+<p>Your chat lives only in this browser tab. Nothing is saved to a database or to disk, and closing or refreshing the page erases it.</p>
+<p>To reply, Nova sends your messages to its AI provider (Groq). Emails, phone numbers and similar details are masked before they leave.</p></div>"""
+
+FOOTER = '<p class="px-foot">Nova · <a href="https://www.phanova.in" target="_blank" rel="noopener">Phanova</a>, an AI studio by Arpan Pujara</p>'
 
 
-EMPTY_STATE = """<div class="px-empty"><div class="px-orb"></div><h3>Ask Nexa <em>anything.</em></h3>
+EMPTY_STATE = """<div class="px-empty"><div class="px-orb"></div><h3>Ask Nova <em>anything.</em></h3>
 <p>Try maths, the time anywhere in the world, or a long conversation to watch the memory work.</p></div>"""
 
 CSS = """
@@ -152,8 +155,11 @@ footer { display: none !important; }
 .px-meter { height:6px; border-radius:999px; background:var(--px-sunken); overflow:hidden; margin:6px 0 10px; }
 .px-meter span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #b98cff, #f7a8d8); }
 .px-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; background:var(--px-accent-soft); color:var(--px-accent); }
+.px-privacy { margin-top:6px; padding:14px 16px; border-radius:18px; background:var(--px-accent-soft); color:var(--px-ink-muted); font-size:13px; line-height:1.55; }
+.px-privacy strong { color:var(--px-ink); font-size:13.5px; }
+.px-privacy p { margin:6px 0 0 !important; }
 .px-foot { text-align:center; color:var(--px-ink-subtle); font-size:13px; margin-top:22px; }
-.px-foot a { color:var(--px-accent) !important; }
+.px-foot a { color:var(--px-accent) !important; padding:0 !important; } /* Gradio pads links 2px 8px, which put a gap before the comma */
 """
 
 
@@ -166,22 +172,44 @@ def theme() -> gr.themes.Base:
         radius_size=gr.themes.sizes.radius_lg,
     )
     light = dict(
-        body_background_fill="#f6f2fd", body_text_color="#1a1030", body_text_color_subdued="#5e5480",
-        background_fill_primary="#ffffff", background_fill_secondary="#ece5f9",
-        block_background_fill="#ffffffa8", block_border_color="#e2d9f3", border_color_primary="#e2d9f3",
-        input_background_fill="#ffffff", input_border_color="#e2d9f3", color_accent="#6d3fe0", color_accent_soft="#eee6ff",
-        block_label_text_color="#5e5480", block_title_text_color="#4a3f66",
-        button_primary_background_fill="#6d3fe0", button_primary_text_color="#ffffff",
-        button_secondary_background_fill="#ffffffa8", button_secondary_text_color="#1a1030",
+        body_background_fill="#f6f2fd",
+        body_text_color="#1a1030",
+        body_text_color_subdued="#5e5480",
+        background_fill_primary="#ffffff",
+        background_fill_secondary="#ece5f9",
+        block_background_fill="#ffffffa8",
+        block_border_color="#e2d9f3",
+        border_color_primary="#e2d9f3",
+        input_background_fill="#ffffff",
+        input_border_color="#e2d9f3",
+        color_accent="#6d3fe0",
+        color_accent_soft="#eee6ff",
+        block_label_text_color="#5e5480",
+        block_title_text_color="#4a3f66",
+        button_primary_background_fill="#6d3fe0",
+        button_primary_text_color="#ffffff",
+        button_secondary_background_fill="#ffffffa8",
+        button_secondary_text_color="#1a1030",
     )
     dark = dict(
-        body_background_fill="#0d0818", body_text_color="#f4eeff", body_text_color_subdued="#9a8fb5",
-        background_fill_primary="#1a1230", background_fill_secondary="#241a3d",
-        block_background_fill="#ffffff0e", block_border_color="#2c2145", border_color_primary="#2c2145",
-        input_background_fill="#1a1230", input_border_color="#2c2145", color_accent="#b98cff", color_accent_soft="#2a1b4d",
-        block_label_text_color="#9a8fb5", block_title_text_color="#bdb2d6",
-        button_primary_background_fill="#b98cff", button_primary_text_color="#0d0818",
-        button_secondary_background_fill="#ffffff0e", button_secondary_text_color="#f4eeff",
+        body_background_fill="#0d0818",
+        body_text_color="#f4eeff",
+        body_text_color_subdued="#9a8fb5",
+        background_fill_primary="#1a1230",
+        background_fill_secondary="#241a3d",
+        block_background_fill="#ffffff0e",
+        block_border_color="#2c2145",
+        border_color_primary="#2c2145",
+        input_background_fill="#1a1230",
+        input_border_color="#2c2145",
+        color_accent="#b98cff",
+        color_accent_soft="#2a1b4d",
+        block_label_text_color="#9a8fb5",
+        block_title_text_color="#bdb2d6",
+        button_primary_background_fill="#b98cff",
+        button_primary_text_color="#0d0818",
+        button_secondary_background_fill="#ffffff0e",
+        button_secondary_text_color="#f4eeff",
     )
     allowed = set(inspect.signature(t.set).parameters)  # some variables (e.g. color_accent) have no _dark twin
     dark_vars = {f"{k}_dark": v for k, v in dark.items() if f"{k}_dark" in allowed}

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from nexa import tools
+from nova import tools
 
 
 @pytest.mark.parametrize("expr,expected", [("2+3*4", 14), ("(1+2)**2", 9), ("2^10", 1024), ("sqrt(16)", 4), ("-3+abs(-5)", 2)])

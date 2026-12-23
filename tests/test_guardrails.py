@@ -1,4 +1,4 @@
-from nexa.guardrails import check_input
+from nova.guardrails import check_input
 
 
 def test_masks_pii():

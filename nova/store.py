@@ -99,9 +99,7 @@ class Store:
         return [dict(r) for r in rows]
 
     def messages(self, session_id: str, after_id: int = 0) -> list[dict]:
-        rows = self._db.execute(
-            "SELECT * FROM messages WHERE session_id = ? AND id > ? ORDER BY id", (session_id, after_id)
-        ).fetchall()
+        rows = self._db.execute("SELECT * FROM messages WHERE session_id = ? AND id > ? ORDER BY id", (session_id, after_id)).fetchall()
         out = []
         for r in rows:
             m = {"_id": r["id"], "role": r["role"], "content": r["content"]}
@@ -113,6 +111,10 @@ class Store:
                 m["name"] = r["name"]
             out.append(m)
         return out
+
+    def close(self) -> None:
+        with self._lock:
+            self._db.close()
 
     def delete_session(self, session_id: str) -> None:
         with self._lock, self._db:

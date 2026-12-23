@@ -50,7 +50,7 @@ MODELS: dict[str, Model] = {
 }
 
 DEFAULT_SYSTEM_PROMPT = (
-    "You are Nexa, a friendly and helpful AI assistant built by Phanova. "
+    "You are Nova, a friendly and helpful AI assistant from Phanova, the AI studio of Arpan Pujara. "
     "Answer clearly and concisely. Use a tool when it helps, but only the tools you are given. "
     "If you are not sure, say so."
 )
@@ -62,22 +62,22 @@ def _env_list(name: str, default: str) -> list[str]:
 
 @dataclass
 class Settings:
-    model: str = field(default_factory=lambda: os.getenv("NEXA_MODEL", "gpt-oss-120b"))
+    model: str = field(default_factory=lambda: os.getenv("NOVA_MODEL", "gpt-oss-120b"))
     # Tried in order when the main model fails (rate limit, outage, missing key).
-    fallbacks: list[str] = field(default_factory=lambda: _env_list("NEXA_FALLBACKS", "gpt-oss-20b,gpt-4o-mini,ollama-llama3.2"))
-    system_prompt: str = field(default_factory=lambda: os.getenv("NEXA_SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT))
+    fallbacks: list[str] = field(default_factory=lambda: _env_list("NOVA_FALLBACKS", "gpt-oss-20b,gpt-4o-mini,ollama-llama3.2"))
+    system_prompt: str = field(default_factory=lambda: os.getenv("NOVA_SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT))
     # Context engineering: the conversation sent to the model is kept under this many tokens.
-    context_budget: int = int(os.getenv("NEXA_CONTEXT_BUDGET", "6000"))
-    max_input_tokens: int = int(os.getenv("NEXA_MAX_INPUT_TOKENS", "4096"))
-    session_token_limit: int = int(os.getenv("NEXA_SESSION_TOKEN_LIMIT", "200000"))
-    max_tool_rounds: int = int(os.getenv("NEXA_MAX_TOOL_ROUNDS", "4"))
-    temperature: float = float(os.getenv("NEXA_TEMPERATURE", "0.6"))
-    mask_pii: bool = os.getenv("NEXA_MASK_PII", "true").lower() == "true"
-    enable_tools: bool = os.getenv("NEXA_ENABLE_TOOLS", "true").lower() == "true"
-    db_path: str = os.getenv("NEXA_DB_PATH", "data/nexa.db")
-    metrics_path: str = os.getenv("NEXA_METRICS_PATH", "data/metrics.jsonl")
-    request_timeout: float = float(os.getenv("NEXA_REQUEST_TIMEOUT", "60"))
-    max_retries: int = int(os.getenv("NEXA_MAX_RETRIES", "2"))
+    context_budget: int = int(os.getenv("NOVA_CONTEXT_BUDGET", "6000"))
+    max_input_tokens: int = int(os.getenv("NOVA_MAX_INPUT_TOKENS", "4096"))
+    session_token_limit: int = int(os.getenv("NOVA_SESSION_TOKEN_LIMIT", "200000"))
+    max_tool_rounds: int = int(os.getenv("NOVA_MAX_TOOL_ROUNDS", "4"))
+    temperature: float = float(os.getenv("NOVA_TEMPERATURE", "0.6"))
+    mask_pii: bool = os.getenv("NOVA_MASK_PII", "true").lower() == "true"
+    enable_tools: bool = os.getenv("NOVA_ENABLE_TOOLS", "true").lower() == "true"
+    db_path: str = os.getenv("NOVA_DB_PATH", "data/nova.db")
+    metrics_path: str = os.getenv("NOVA_METRICS_PATH", "data/metrics.jsonl")
+    request_timeout: float = float(os.getenv("NOVA_REQUEST_TIMEOUT", "60"))
+    max_retries: int = int(os.getenv("NOVA_MAX_RETRIES", "2"))
 
     def model_info(self, key: str | None = None) -> Model:
         k = key or self.model

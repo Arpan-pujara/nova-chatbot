@@ -1,14 +1,14 @@
-# Nexa by Phanova
+# Nova
 
-**A production-style LLM chatbot**, part of the [Phanova](#about-phanova) set of AI projects.
+**A production-style LLM chatbot** from [Phanova](https://www.phanova.in), an AI studio by Arpan Pujara.
 
-![CI](https://github.com/<your-github-username>/nexa-chatbot/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/<your-github-username>/nova-chat/actions/workflows/ci.yml/badge.svg)
 
-Nexa began as project 1 (a chatbot) of an AI-engineering course. I then rebuilt it the way a chatbot has to work in production: it stays within a token budget, survives provider outages, calls tools, remembers chats across restarts and shows you what every turn cost.
+Nova began as project 1 (a chatbot) of an AI-engineering course. I then rebuilt it the way a chatbot has to work in production: it stays within a token budget, survives provider outages, calls tools, remembers chats across restarts and shows you what every turn cost.
 
 It runs on [Groq](https://groq.com) (`openai/gpt-oss-120b` by default) through the OpenAI SDK. Any OpenAI-compatible provider plugs in the same way (OpenAI, Ollama).
 
-![Nexa web UI](docs/screenshot.png)
+![Nova web UI](docs/screenshot.png)
 
 ## Features
 
@@ -21,7 +21,9 @@ It runs on [Groq](https://groq.com) (`openai/gpt-oss-120b` by default) through t
 | **Reliability** | Retries with exponential backoff, and falls back across models and providers (Groq 120B → Groq 20B → OpenAI → local Ollama) on rate limits or outages. A fallback happens only before the first token, so you never see half an answer from two models. |
 | **Guardrails** | Masks emails, phone numbers, PAN, Aadhaar and card numbers (Luhn-checked) before text leaves your machine. Flags prompt-injection attempts and reinforces the system prompt. |
 | **Observability** | Logs per-turn TTFT, tokens per second, input and output tokens, cost, tools used, fallbacks and summaries to `data/metrics.jsonl`. |
-| **Persistence** | Saves chats in SQLite. Resume any chat in the CLI (`/load`) or the UI (Saved chats). |
+| **Privacy (web UI)** | Each browser tab gets its own chat, held only in server memory. Nothing goes to a database or to disk, and the chat is erased the moment the tab is closed or refreshed (or after 30 minutes idle). No share button. |
+| **Cost and abuse limits** | Per-visitor message caps (per visit and per minute) and a shared daily spending budget, so a public demo can't run up a bill. |
+| **Persistence (CLI only)** | The terminal app saves your own chats in a local SQLite file. Resume any of them with `/load`. |
 | **Interfaces** | A CLI with slash commands, and a Gradio web UI that shows tool calls, live context use and cost. |
 | **Engineering** | 30+ pytest tests with a mocked LLM (no API key needed), ruff, GitHub Actions CI, Docker, and config through environment variables. |
 
@@ -42,7 +44,7 @@ flowchart LR
 ```
 
 ```
-nexa/
+nova/
   config.py      models, prices, context windows, settings from env
   tokens.py      tiktoken counting
   llm.py         multi-provider streaming client with retries and fallback
@@ -53,7 +55,8 @@ nexa/
   metrics.py     per-turn metrics
   chat.py        the engine that ties it together (used by both interfaces)
   cli.py         terminal chat
-  ui.py          Gradio app
+  ui.py          Gradio app (private, in-memory sessions)
+  limits.py      per-visitor and daily cost limits for the public demo
   theme.py       Phanova theme for the UI (light and dark)
 tests/           pytest suite with a fake LLM
 ```
@@ -61,20 +64,20 @@ tests/           pytest suite with a fake LLM
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-github-username>/nexa-chatbot.git
-cd nexa-chatbot
+git clone https://github.com/<your-github-username>/nova-chat.git
+cd nova-chat
 cp .env.example .env        # add your GROQ_API_KEY (free at console.groq.com)
 uv sync
 
-uv run nexa                  # terminal chat
-uv run nexa-ui               # web UI at http://localhost:7860
+uv run nova                  # terminal chat
+uv run nova-ui               # web UI at http://localhost:7860
 ```
 
 With Docker:
 
 ```bash
-docker build -t nexa .
-docker run --env-file .env -p 7860:7860 -v nexa-data:/app/data nexa
+docker build -t nova .
+docker run --env-file .env -p 7860:7860 -v nova-data:/app/data nova
 ```
 
 ### CLI commands
@@ -87,15 +90,19 @@ Everything is set by environment variables; see [.env.example](.env.example). Th
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `NEXA_MODEL` | `gpt-oss-120b` | Main model (see `MODELS` in `nexa/config.py`) |
-| `NEXA_FALLBACKS` | `gpt-oss-20b,gpt-4o-mini,ollama-llama3.2` | Tried in order; skipped if their key is missing |
-| `NEXA_CONTEXT_BUDGET` | `6000` | Max tokens sent per request before older turns are summarized |
-| `NEXA_MAX_INPUT_TOKENS` | `4096` | Longest single message accepted |
-| `NEXA_MASK_PII` | `true` | Mask personal data before sending |
-| `NEXA_REPO_URL` | unset | Shows a "Source" link in the UI header |
+| `NOVA_MODEL` | `gpt-oss-120b` | Main model (see `MODELS` in `nova/config.py`) |
+| `NOVA_FALLBACKS` | `gpt-oss-20b,gpt-4o-mini,ollama-llama3.2` | Tried in order; skipped if their key is missing |
+| `NOVA_CONTEXT_BUDGET` | `6000` | Max tokens sent per request before older turns are summarized |
+| `NOVA_MAX_INPUT_TOKENS` | `4096` | Longest single message accepted |
+| `NOVA_MASK_PII` | `true` | Mask personal data before sending |
+| `NOVA_REPO_URL` | unset | Shows a "Source" link in the UI header |
+| `NOVA_MAX_MESSAGES_PER_SESSION` | `30` | Messages a visitor can send per visit |
+| `NOVA_MAX_MESSAGES_PER_MINUTE` | `6` | Short-term rate limit per visitor |
+| `NOVA_DAILY_BUDGET_USD` | `1.00` | Demo stops answering for the day after this much spend |
+| `NOVA_IDLE_TTL_SECONDS` | `1800` | An idle open tab's chat is erased after this |
 | `TAVILY_API_KEY` | unset | Turns on the `web_search` tool |
 
-Prices per 1M tokens live in `nexa/config.py`. Providers change them, so check [groq.com/pricing](https://groq.com/pricing) and update the numbers there.
+Prices per 1M tokens live in `nova/config.py`. Providers change them, so check [groq.com/pricing](https://groq.com/pricing) and update the numbers there.
 
 ## Tests
 
@@ -112,7 +119,7 @@ This repo is project 1 of 10. The later projects (classifier, embeddings, RAG, a
 
 ## About Phanova
 
-Phanova is my studio for AI products. Nexa is the first project; the next ones (retrieval-augmented search, agents, multi-agent workflows) will sit under the same name.
+Phanova is my personal AI studio: small AI products built in the open and free to try. Nova is its assistant. Next, Nova learns to answer questions about my work, AI concepts and AWS using retrieval (RAG) over my own documents.
 
 ## License
 

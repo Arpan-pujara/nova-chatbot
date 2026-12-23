@@ -1,7 +1,7 @@
 from types import SimpleNamespace as NS
 
-from nexa.config import Settings
-from nexa.llm import LLMClient, extract_usage
+from nova.config import Settings
+from nova.llm import LLMClient, extract_usage
 
 
 def test_usage_openai_style():
