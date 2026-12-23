@@ -64,8 +64,8 @@ tests/           pytest suite with a fake LLM
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-github-username>/nova-chat.git
-cd nova-chat
+git clone https://github.com/Arpan-pujara/nova-chatbot.git
+cd nova-chatbot
 cp .env.example .env        # add your GROQ_API_KEY (free at console.groq.com)
 uv sync
 

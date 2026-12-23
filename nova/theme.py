@@ -32,26 +32,21 @@ JS = """
 }
 """
 
-LOGO = """<svg width="30" height="30" viewBox="11 7 82 86" aria-hidden="true"><defs><radialGradient id="pl" gradientUnits="userSpaceOnUse"
-cx="40" cy="22" r="72"><stop offset="0" style="stop-color:var(--logo-1)"/><stop offset="0.35" style="stop-color:var(--logo-2)"/>
-<stop offset="0.72" style="stop-color:var(--logo-3)"/><stop offset="1" style="stop-color:var(--logo-4)"/></radialGradient></defs>
-<path d="M30 92V65.24A32 32 0 1 1 47 73.6V58.35A11.5 11.5 0 1 0 47 51.65V48.1H39.5V92ZM72 14.5L73.1 20.9L76 22L73.1 23.1L72 29.5L70.9 23.1L68 22L70.9 20.9Z"
-fill="url(#pl)" fill-rule="evenodd"/></svg>"""
+LOGO = """<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs>
+<radialGradient id="nova-orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#e6d6ff"/>
+<stop offset=".55" stop-color="#b98cff"/><stop offset=".8" stop-color="#7c4dff"/><stop offset="1" stop-color="#e78fcb"/></radialGradient></defs>
+<circle cx="16" cy="16" r="13" fill="url(#nova-orb)"/>
+<path d="M25.5 2.5L26.3 5.2L29 6L26.3 6.8L25.5 9.5L24.7 6.8L22 6L24.7 5.2Z" fill="#f7a8d8"/></svg>"""
 
 
 def header(repo_url: str | None = None) -> str:
     source = f'<a href="{repo_url}" target="_blank" rel="noopener">Source</a>' if repo_url else ""
     return f"""
 <header class="px-nav">
-  <a class="px-brand" href="https://www.phanova.in" target="_blank" rel="noopener">{LOGO}<span>Phanova</span></a>
+  <a class="px-brand" href="https://www.phanova.in" target="_blank" rel="noopener">{LOGO}<span>Nova</span></a>
+  <span class="px-tag">An AI assistant <em>built to be seen</em> · by Phanova</span>
   <nav>{source}<a href="https://www.phanova.in" target="_blank" rel="noopener" class="px-cta">Visit Phanova</a></nav>
 </header>
-<section class="px-hero">
-  <span class="px-badge"><i></i>PHANOVA · AN AI STUDIO BY ARPAN PUJARA</span>
-  <h1>Nova, an AI assistant <em>built to be seen.</em></h1>
-  <p>Streaming answers, tool calling, memory that stays within budget, and the cost of every turn in plain sight.
-  <span class="px-by">A Phanova project by Arpan Pujara</span></p>
-</section>
 """
 
 
@@ -94,22 +89,15 @@ footer { display: none !important; }
 .px-brand { display:flex; align-items:center; gap:10px; color:var(--px-ink) !important; text-decoration:none !important;
   font-weight:700; font-size:18px; letter-spacing:-.02em; }
 .px-nav nav { display:flex; gap:6px; }
+.px-tag { flex:1; text-align:center; color:var(--px-ink-muted); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 12px; }
+.px-tag em { font-size:17px; color:var(--px-accent); }
 .px-nav nav a { color:var(--px-ink-muted) !important; text-decoration:none !important; font-size:14px; padding:8px 14px; border-radius:999px; }
 .px-nav nav a:hover { color:var(--px-ink) !important; background:var(--px-glass); }
 .px-nav nav a.px-cta { background:var(--px-action); color:var(--px-on-action) !important; font-weight:600; }
 
-/* hero */
-.px-hero { text-align:center; padding:18px 0 16px; } /* compact, so the whole chat fits on one screen */
-.px-badge { display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600; letter-spacing:.08em;
-  color:var(--px-ink-muted); padding:7px 14px; border-radius:999px; border:1px solid var(--px-line); background:var(--px-glass); }
-.px-badge i { width:7px; height:7px; border-radius:50%; background:#7fe0b0; box-shadow:0 0 10px #7fe0b0; }
-.px-hero h1 { margin:10px auto 6px !important; max-width:980px; font-size:clamp(26px, 2.8vw, 38px) !important; line-height:1.08 !important;
-  font-weight:600 !important; letter-spacing:-.045em !important; color:var(--px-ink) !important; }
-.px-hero em, .px-empty em { font-family:'Instrument Serif', Georgia, serif !important; font-style:italic; font-weight:400; letter-spacing:-.01em;
+/* serif accent */
+.px-tag em, .px-empty em { font-family:'Instrument Serif', Georgia, serif !important; font-style:italic; font-weight:400; letter-spacing:-.01em;
   background:linear-gradient(90deg, #b98cff, #f7a8d8); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.06em; }
-.px-hero p { max-width:760px; margin:0 auto !important; color:var(--px-ink-muted) !important; font-size:15px; line-height:1.5; }
-.px-hero .px-by { display:none; } /* the badge and footer already credit Arpan Pujara */
-.px-by { display:block; margin-top:6px; color:var(--px-accent); font-weight:600; }
 
 /* panels as glass cards */
 .px-card { background:var(--px-glass) !important; border:1px solid var(--px-glass-line) !important; border-radius:28px !important;
@@ -121,15 +109,15 @@ footer { display: none !important; }
    so long answers never stretch the page. The side panel keeps its natural spacing instead of stretching. */
 .px-row { align-items: flex-start !important; width: 100% !important; }
 .px-row > .px-card { display:flex !important; flex-direction:column !important; }
-.px-row .px-main .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 362px), 760px) !important; min-height: 0 !important; }
+.px-row .px-main .px-chat { flex: 0 0 auto !important; height: clamp(340px, calc(100vh - 222px), 900px) !important; min-height: 0 !important; }
 .px-chat .bubble-wrap { overflow-y: auto !important; }
 .px-side { justify-content: flex-start; gap: 10px; }
 .px-side > * { flex-grow: 0 !important; flex-shrink: 0 !important; }
 .px-side button { height: 46px !important; min-height: 46px !important; max-height: 46px !important; }
 @media (max-width: 900px) {
   .px-row .px-main { order:1; } .px-row .px-side { order:2; } /* on phones the chat comes first */
-  .px-hero { padding:8px 0 10px; } .px-hero .px-badge, .px-hero p { display:none; }
-  .px-row .px-main .px-chat { height: clamp(300px, calc(100svh - 405px), 640px) !important; }
+  .px-tag { display:none; }
+  .px-row .px-main .px-chat { height: clamp(300px, calc(100svh - 320px), 700px) !important; }
 }
 
 /* chat */
